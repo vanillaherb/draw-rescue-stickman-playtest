@@ -1,4 +1,4 @@
-/* Standalone web-playtest host shim for static HTTPS preview (never included in game builds). */
+﻿/* Standalone web-playtest host shim for static HTTPS preview (never included in game builds). */
 (function (root) {
   'use strict';
   if (root.tt) return;
@@ -12,7 +12,7 @@
     ov.innerHTML =
       '<div style="width:100%;max-width:320px;background:#fff8e6;border:3px solid #5a3318;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:#4a2810;">' +
         '<div style="font-size:18px;font-weight:800;margin-bottom:8px;">Rewarded Ad Preview</div>' +
-        '<div style="font-size:13px;line-height:1.45;color:#6e4422;margin-bottom:18px;">Web playtest simulator — choose whether to finish watching or cancel the ad.</div>' +
+        '<div style="font-size:13px;line-height:1.45;color:#6e4422;margin-bottom:18px;">Web playtest simulator â€” choose whether to finish watching or cancel the ad.</div>' +
         '<div style="display:flex;gap:10px;justify-content:center;">' +
           '<button id="__pt-ad-cancel" style="flex:1;padding:11px 12px;border-radius:12px;border:2px solid #5a3318;background:#e8dfd0;color:#4a2810;font-weight:700;font-size:14px;cursor:pointer;">Cancel</button>' +
           '<button id="__pt-ad-claim" style="flex:1;padding:11px 12px;border-radius:12px;border:2px solid #5a3318;background:#ffbe2e;color:#4a2810;font-weight:800;font-size:14px;cursor:pointer;">Watch &amp; Claim</button>' +
@@ -112,3 +112,4 @@
     offHide: function () {}
   };
 })(window);
+
