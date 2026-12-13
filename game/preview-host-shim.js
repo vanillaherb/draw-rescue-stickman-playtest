@@ -1,4 +1,4 @@
-﻿/* Standalone web-playtest host & ad simulator for static HTTPS preview (never included in game builds). */
+﻿/* Standalone English web-playtest host & ad simulator for static HTTPS preview (never included in game builds). */
 (function (root) {
   'use strict';
   if (root.__adSimulator) return;
@@ -9,9 +9,9 @@
   var browserBody = root.Document && Object.getOwnPropertyDescriptor(root.Document.prototype, 'body');
 
   var PLACEMENT_LABELS = {
-    'ad7714649462065170452': 'Hint (关卡提示)',
-    'ad7714645761077594133': 'Skip Level (跳过本关)',
-    'ad7714644655698921492': 'Next Hint (继续提示)'
+    'ad7714649462065170452': 'In-Game Hint',
+    'ad7714645761077594133': 'Skip Level',
+    'ad7714644655698921492': 'Next Level + Hint'
   };
 
   var active = null, serial = 0, records = [], host, box, badge, observer = null;
@@ -127,7 +127,7 @@
       });
     }
     var view = shadow || host;
-    view.innerHTML = '<style>' + css + '</style><button id="badge">广告模拟 · 查看记录</button><section id="box"></section>';
+    view.innerHTML = '<style>' + css + '</style><button id="badge">Ad Sim · Logs</button><section id="box"></section>';
     var pick = function (id) { return view.getElementById ? view.getElementById(id) : view.querySelector('#' + id); };
     badge = pick('badge');
     box = pick('box');
@@ -149,28 +149,28 @@
     box.replaceChildren();
     box.style.display = 'block';
     var title = createElement('h2');
-    title.textContent = '广告模拟控制台 · 记录（共 ' + records.length + ' 次）';
+    title.textContent = 'Ad Simulator · Logs (' + records.length + ')';
     box.appendChild(title);
 
     var label = createElement('input');
-    label.placeholder = '可选：标注当前测试入口（如：关卡提示 / 跳过本关）';
+    label.placeholder = 'Optional entry label (e.g. Hint / Skip Level)';
     label.value = root.__adSimulator.entry;
     label.style.cssText = 'width:100%;padding:9px 10px;margin-bottom:10px;border-radius:8px;border:1px solid #70839a;font-size:13px';
     label.oninput = function () { root.__adSimulator.label(label.value); };
     box.appendChild(label);
 
     var picker = createElement('div');
-    picker.textContent = '下一次激励广告的模拟模式（当前：' + (Object.keys(modes).join(', ') || '普通 1 秒') + '）：';
+    picker.textContent = 'Next rewarded ad test mode (current: ' + (Object.keys(modes).join(', ') || 'Normal 1s') + '):';
     box.appendChild(picker);
 
     var modeRow = createElement('div');
     modeRow.id = 'mode-row';
     [
-      ['普通', ''],
-      ['视频 60 秒', 'video60'],
-      ['视频 130 秒', 'video130'],
-      ['16 秒后才开始播放', 'start16'],
-      ['播放中切后台再回来', 'background']
+      ['Normal', ''],
+      ['Video 60s', 'video60'],
+      ['Video 130s', 'video130'],
+      ['Start After 16s', 'start16'],
+      ['Background Mid-Ad', 'background']
     ].forEach(function (m) {
       var btn = button(m[0], function () {
         if (!m[1]) {
@@ -194,13 +194,13 @@
     box.appendChild(modeRow);
 
     var pre = createElement('pre');
-    pre.textContent = records.length ? JSON.stringify(records, null, 2) : '暂无激励广告触发记录。\n进入游戏点击 Hint / Skip 等广告入口即可弹出模拟界面。';
+    pre.textContent = records.length ? JSON.stringify(records, null, 2) : 'No rewarded ad events yet.\nTap Hint, Skip, or Next + Hint in gameplay to open the simulator.';
     box.appendChild(pre);
 
     var footer = createElement('div');
     footer.id = 'footer-row';
-    footer.appendChild(button('返回游戏', function () { box.style.display = 'none'; }));
-    footer.appendChild(button('下载本次记录', function () {
+    footer.appendChild(button('Back to Game', function () { box.style.display = 'none'; }));
+    footer.appendChild(button('Download JSON', function () {
       var url = URL.createObjectURL(new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' }));
       var a = createElement('a');
       a.href = url;
@@ -216,10 +216,10 @@
     box.replaceChildren();
     box.style.display = 'block';
     var h = createElement('h2');
-    h.textContent = '模拟激励广告';
+    h.textContent = 'Rewarded Ad Simulator';
     box.appendChild(h);
     var p = createElement('p');
-    p.textContent = '入口：' + attempt.entry + '\n广告位：' + (attempt.adUnitId || '未指定') + '\n选择结果后，由游戏原有流程处理奖励。';
+    p.textContent = 'Entry: ' + attempt.entry + '\nPlacement ID: ' + (attempt.adUnitId || 'N/A') + '\nChoose an outcome; the game handles the reward flow directly.';
     p.style.whiteSpace = 'pre-wrap';
     box.appendChild(p);
     var actions = createElement('div');
@@ -237,14 +237,14 @@
     actions.appendChild(complete);
 
     if (length) {
-      complete.textContent = '视频 ' + (length / 1000) + ' 秒 · 播完后自动关闭（isEnded=true）';
+      complete.textContent = 'Playing ' + (length / 1000) + 's video (auto-completes with isEnded=true)';
       attempt.timer = setTimeout(function () { finish(attempt, 'completed'); }, length);
     } else {
       var unlockAt = Date.now() + MANUAL_PREVIEW_MS;
       function updateButton() {
         var left = Math.max(0, unlockAt - Date.now());
         complete.disabled = left > 0;
-        complete.textContent = left ? '模拟看完 · ' + Math.ceil(left / 1000) + ' 秒后可点' : '模拟看完（应发一次奖励）';
+        complete.textContent = left ? 'Complete Watch (' + Math.ceil(left / 1000) + 's)' : 'Complete Watch (Grant Reward Once)';
         if (left) attempt.timer = setTimeout(updateButton, Math.min(250, left));
       }
       updateButton();
@@ -260,15 +260,15 @@
       }, 2000);
     }
 
-    actions.appendChild(button('中途关闭（不应发奖）', function () { finish(attempt, 'cancelled'); }));
-    actions.appendChild(button('模拟加载／播放失败（不应发奖）', function () { finish(attempt, 'failed'); }));
-    actions.appendChild(button('模拟暂无广告（不应发奖）', function () { finish(attempt, 'no-fill'); }));
-    actions.appendChild(button('一直等待（观察游戏自己的超时）', function () {
+    actions.appendChild(button('Close Early (No Reward)', function () { finish(attempt, 'cancelled'); }));
+    actions.appendChild(button('Simulate Load / Play Error (No Reward)', function () { finish(attempt, 'failed'); }));
+    actions.appendChild(button('Simulate No Fill (No Reward)', function () { finish(attempt, 'no-fill'); }));
+    actions.appendChild(button('Wait Forever (Observe Timeout)', function () {
       clearTimeout(attempt.timer);
       complete.disabled = true;
       attempt.record.waiting = true;
       box.style.display = 'none';
-      badge.textContent = '广告模拟 · 等待中，点此终止';
+      badge.textContent = 'Ad Sim · Waiting (Tap to Cancel)';
       badge.onclick = function () { if (active === attempt) finish(attempt, 'cancelled'); };
     }));
   }
@@ -286,7 +286,7 @@
       lifecycle('show', attempt.record);
     }
     box.style.display = 'none';
-    badge.textContent = '广告模拟 · ' + outcome + ' · 查看记录';
+    badge.textContent = 'Ad Sim · ' + outcome + ' · Logs';
     badge.onclick = function () { if (!active) history(); };
 
     var handlers = (outcome === 'completed' || outcome === 'cancelled') ? attempt.close.slice() : attempt.error.slice();
@@ -335,7 +335,7 @@
         }
         used = true;
         var unitId = (opts && opts.adUnitId) || '';
-        var autoEntry = PLACEMENT_LABELS[unitId] || '未标注入口，请按实际按钮核对';
+        var autoEntry = PLACEMENT_LABELS[unitId] || 'Rewarded Placement';
         var record = {
           simulation: true,
           id: ++serial,
@@ -353,7 +353,7 @@
           return Promise.resolve();
         }
         ui();
-        badge.textContent = '广告模拟 · 16 秒后才开始播放…';
+        badge.textContent = 'Ad Sim · Starting in 16s...';
         return new Promise(function (resolve) {
           attempt.startTimer = setTimeout(function () {
             if (active === attempt) present(attempt);
@@ -444,12 +444,12 @@
     }
     var title = createElement('div');
     title.style.cssText = 'font-size:17px;font-weight:700';
-    title.textContent = isSidebar ? 'TikTok 真机侧边栏 / 个人主页回访模拟' : 'TikTok 真机添加桌面快捷方式模拟';
+    title.textContent = isSidebar ? 'TikTok Profile Revisit Simulator' : 'TikTok Add Shortcut Simulator';
     var desc = createElement('div');
     desc.style.cssText = 'font-size:12px;opacity:.85';
     desc.textContent = isSidebar
-      ? '游戏刚调用了 TikTok 个人主页回访接口（startEntranceMission）。请选择模拟真机动作：'
-      : '游戏刚调用了 TikTok 添加桌面快捷方式接口（addShortcut）。请选择模拟真机动作：';
+      ? 'The game invoked startEntranceMission. Choose a simulated device action:'
+      : 'The game invoked addShortcut. Choose a simulated device action:';
     wrap.appendChild(title);
     wrap.appendChild(desc);
 
@@ -464,14 +464,14 @@
     if (isSidebar) {
       settleNav(true, {});
       emitMissionLifecycle('hide', {});
-      wrap.appendChild(makeBtn('模拟从 TikTok 侧栏/主页重进游戏（应激活领奖）', '#fe2c55', '#fff', function () {
+      wrap.appendChild(makeBtn('Simulate Return from TikTok Profile (Unlock Reward)', '#fe2c55', '#fff', function () {
         setTimeout(function () {
           sidebarEligible = true;
           currentEnterOpts = { scene: 'center', query: {} };
           emitMissionLifecycle('show', currentEnterOpts);
         }, 120);
       }));
-      wrap.appendChild(makeBtn('模拟未进侧栏普通切回前台（不应发奖）', '#2f3545', '#e6e9f0', function () {
+      wrap.appendChild(makeBtn('Simulate Normal Resume (No Reward)', '#2f3545', '#e6e9f0', function () {
         setTimeout(function () {
           currentEnterOpts = { scene: '011004', query: {} };
           emitMissionLifecycle('show', currentEnterOpts);
@@ -479,7 +479,7 @@
       }));
     } else {
       activeNavGuardTimer = setTimeout(function () { settleNav(true, {}); }, 8500);
-      wrap.appendChild(makeBtn('模拟成功添加桌面图标（应激活领奖）', '#25f4ee', '#0b1622', function () {
+      wrap.appendChild(makeBtn('Simulate Shortcut Added (Unlock Reward)', '#25f4ee', '#0b1622', function () {
         shortcutAdded = true;
         shortcutEligible = true;
         settleNav(true, {});
@@ -489,7 +489,7 @@
           emitMissionLifecycle('show', currentEnterOpts);
         }, 150);
       }));
-      wrap.appendChild(makeBtn('模拟用户取消添加（不应发奖）', '#2f3545', '#e6e9f0', function () {
+      wrap.appendChild(makeBtn('Simulate User Cancelled (No Reward)', '#2f3545', '#e6e9f0', function () {
         settleNav(false, { errMsg: 'addShortcut:fail cancel' });
       }));
     }
